@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscrições | ArenaHub{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Inscrições</h1>
+    {% if perms.inscricoes.add_inscricao %}
+    <a class="btn btn-primary" href="{% url 'inscricoes:create' %}">Nova inscrição</a>
+    {% endif %}
+</div>
+<div class="list-group mb-3">
+    {% for object in object_list %}
+    <a class="list-group-item list-group-item-action" href="{% url 'inscricoes:detail' object.pk %}">{{ object }}</a>
+    {% empty %}
+    <p class="text-muted">Nenhuma inscrição cadastrada.</p>
+    {% endfor %}
+</div>
+{% include 'pagination.html' %}
+{% endblock %}

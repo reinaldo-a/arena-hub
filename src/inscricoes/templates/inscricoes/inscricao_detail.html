@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object }} | ArenaHub{% endblock %}
+
+{% block content %}
+<h1>Inscrição</h1>
+<dl>
+    <dt>Campeonato</dt>
+    <dd><a href="{% url 'campeonatos:detail' object.campeonato_id %}">{{ object.campeonato }}</a></dd>
+    <dt>Equipe</dt>
+    <dd><a href="{% url 'equipes:detail' object.equipe_id %}">{{ object.equipe }}</a></dd>
+</dl>
+<a class="btn btn-outline-secondary" href="{% url 'inscricoes:list' %}">Voltar</a>
+{% if perms.inscricoes.change_inscricao %}
+<a class="btn btn-primary" href="{% url 'inscricoes:update' object.pk %}">Editar</a>
+{% endif %}
+{% if perms.inscricoes.delete_inscricao %}
+<a class="btn btn-outline-danger" href="{% url 'inscricoes:delete' object.pk %}">Excluir</a>
+{% endif %}
+{% endblock %}

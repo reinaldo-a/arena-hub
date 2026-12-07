@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object }} | ArenaHub{% endblock %}
+
+{% block content %}
+<h1>{{ object.nome }}</h1>
+{% if object.escudo %}
+<p><img class="img-thumbnail" src="{{ object.escudo.url }}" alt="Escudo de {{ object.nome }}" width="160"></p>
+{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'equipes:list' %}">Voltar</a>
+{% if perms.equipes.change_equipe %}
+<a class="btn btn-primary" href="{% url 'equipes:update' object.pk %}">Editar</a>
+{% endif %}
+{% if perms.equipes.delete_equipe %}
+<a class="btn btn-outline-danger" href="{% url 'equipes:delete' object.pk %}">Excluir</a>
+{% endif %}
+{% endblock %}

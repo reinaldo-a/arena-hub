@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Equipes | ArenaHub{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Equipes</h1>
+    {% if perms.equipes.add_equipe %}
+    <a class="btn btn-primary" href="{% url 'equipes:create' %}">Nova equipe</a>
+    {% endif %}
+</div>
+<div class="list-group mb-3">
+    {% for object in object_list %}
+    <a class="list-group-item list-group-item-action" href="{% url 'equipes:detail' object.pk %}">{{ object }}</a>
+    {% empty %}
+    <p class="text-muted">Nenhuma equipe cadastrada.</p>
+    {% endfor %}
+</div>
+{% include 'pagination.html' %}
+{% endblock %}

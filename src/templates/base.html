@@ -27,6 +27,14 @@
                         <a class="nav-link {% if request.resolver_match.app_name == 'campeonatos' %}active{% endif %}"
                            href="{% url 'campeonatos:list' %}">Campeonatos</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'equipes' %}active{% endif %}"
+                           href="{% url 'equipes:list' %}">Equipes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'inscricoes' %}active{% endif %}"
+                           href="{% url 'inscricoes:list' %}">Inscrições</a>
+                    </li>
                 </ul>
                 <div class="d-flex align-items-center gap-2">
                     <span class="navbar-text text-white">
