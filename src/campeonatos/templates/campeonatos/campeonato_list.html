@@ -5,11 +5,9 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Campeonatos</h1>
-    {% if perms.campeonatos.add_campeonato %}
     <a href="{% url 'campeonatos:create' %}" class="btn btn-primary">
         <i class="bi bi-plus-lg"></i> Novo campeonato
     </a>
-    {% endif %}
 </div>
 
 <form method="get" class="row g-2 mb-3">
@@ -36,28 +34,40 @@
                 <tr>
                     <th>Nome</th>
                     <th>Modalidade</th>
+                    <th>Formato</th>
                     <th>Início</th>
                     <th>Término</th>
+                    <th>Inscrição</th>
                     <th class="text-end">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 {% for campeonato in page_obj %}
                 <tr>
-                    <td>{{ campeonato.nome }}</td>
+                    <td><a href="{% url 'campeonatos:detail' campeonato.pk %}">{{ campeonato.nome }}</a></td>
                     <td><span class="badge text-bg-secondary">{{ campeonato.modalidade }}</span></td>
+                    <td>{{ campeonato.get_formato_display }}</td>
                     <td>{{ campeonato.data_inicio|date:"d/m/Y" }}</td>
                     <td>{{ campeonato.data_fim|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if campeonato.inscrito %}
+                        <span class="badge text-bg-success">Inscrito</span>
+                        {% elif campeonato.data_fim >= hoje %}
+                        <span class="badge text-bg-primary">Disponível</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">Encerrada</span>
+                        {% endif %}
+                    </td>
                     <td class="text-end text-nowrap">
                         <a href="{% url 'campeonatos:detail' campeonato.pk %}" class="btn btn-sm btn-outline-primary" title="Detalhes">
                             <i class="bi bi-eye"></i>
                         </a>
-                        {% if perms.campeonatos.change_campeonato %}
+                        {% if campeonato.organizador_id == user.pk or perms.campeonatos.change_campeonato %}
                         <a href="{% url 'campeonatos:update' campeonato.pk %}" class="btn btn-sm btn-outline-secondary" title="Editar">
                             <i class="bi bi-pencil"></i>
                         </a>
                         {% endif %}
-                        {% if perms.campeonatos.delete_campeonato %}
+                        {% if campeonato.organizador_id == user.pk or perms.campeonatos.delete_campeonato %}
                         <a href="{% url 'campeonatos:delete' campeonato.pk %}" class="btn btn-sm btn-outline-danger" title="Excluir">
                             <i class="bi bi-trash"></i>
                         </a>
@@ -66,7 +76,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center text-muted py-4">Nenhum campeonato encontrado.</td>
+                    <td colspan="7" class="text-center text-muted py-4">Nenhum campeonato encontrado.</td>
                 </tr>
                 {% endfor %}
             </tbody>

@@ -8,7 +8,7 @@
         <div class="card border-danger shadow-sm">
             <div class="card-body">
                 <h1 class="h4 text-danger"><i class="bi bi-exclamation-triangle"></i> Excluir partida</h1>
-                <p>Tem certeza que deseja excluir a partida <strong>{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</strong> do campeonato {{ partida.campeonato }}? Esta ação não pode ser desfeita.</p>
+                <p>Tem certeza que deseja excluir a partida <strong>{{ partida.mandante }} x {{ partida.visitante }}</strong> do campeonato {{ partida.campeonato }}? Esta ação não pode ser desfeita.</p>
                 <form method="post" class="d-flex gap-2">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Sim, excluir</button>

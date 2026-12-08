@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ partida.equipe_casa }} x {{ partida.equipe_visitante }} | ArenaHub{% endblock %}
+{% block title %}{{ partida.mandante }} x {{ partida.visitante }} | ArenaHub{% endblock %}
 
 {% block content %}
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{% url 'partidas:list' %}">Partidas</a></li>
-        <li class="breadcrumb-item active">{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</li>
+        <li class="breadcrumb-item active">{{ partida.mandante }} x {{ partida.visitante }}</li>
     </ol>
 </nav>
 
 <div class="card shadow-sm">
     <div class="card-header bg-white">
-        <h1 class="h4 mb-0">{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</h1>
+        <h1 class="h4 mb-0">{{ partida.mandante }} x {{ partida.visitante }}</h1>
     </div>
     <div class="card-body">
         <dl class="row mb-0">
@@ -24,14 +24,14 @@
                 <a href="{% url 'campeonatos:detail' partida.campeonato.pk %}">{{ partida.campeonato }}</a>
             </dd>
 
-            <dt class="col-sm-3">Equipe mandante</dt>
+            <dt class="col-sm-3">Mandante</dt>
             <dd class="col-sm-9">
-                <a href="{% url 'equipes:detail' partida.equipe_casa.pk %}">{{ partida.equipe_casa }}</a>
+                {{ partida.mandante }}
             </dd>
 
-            <dt class="col-sm-3">Equipe visitante</dt>
+            <dt class="col-sm-3">Visitante</dt>
             <dd class="col-sm-9">
-                <a href="{% url 'equipes:detail' partida.equipe_visitante.pk %}">{{ partida.equipe_visitante }}</a>
+                {{ partida.visitante }}
             </dd>
 
             <dt class="col-sm-3">Resultado</dt>
@@ -42,12 +42,12 @@
         <a href="{% url 'partidas:list' %}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Voltar
         </a>
-        {% if perms.campeonatos.change_partida %}
+        {% if partida.campeonato.organizador_id == user.pk or perms.campeonatos.change_partida %}
         <a href="{% url 'partidas:update' partida.pk %}" class="btn btn-primary">
             <i class="bi bi-pencil"></i> Editar
         </a>
         {% endif %}
-        {% if perms.campeonatos.delete_partida %}
+        {% if partida.campeonato.organizador_id == user.pk or perms.campeonatos.delete_partida %}
         <a href="{% url 'partidas:delete' partida.pk %}" class="btn btn-danger ms-auto">
             <i class="bi bi-trash"></i> Excluir
         </a>

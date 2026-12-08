@@ -16,13 +16,13 @@
     </div>
     <div class="card-body">
         <dl class="row mb-0">
-            <dt class="col-sm-3">ID</dt>
-            <dd class="col-sm-9">{{ campeonato.id }}</dd>
-
             <dt class="col-sm-3">Modalidade</dt>
             <dd class="col-sm-9">
                 <a href="{% url 'modalidades:detail' campeonato.modalidade.pk %}">{{ campeonato.modalidade }}</a>
             </dd>
+
+            <dt class="col-sm-3">Formato</dt>
+            <dd class="col-sm-9">{{ campeonato.get_formato_display }}</dd>
 
             <dt class="col-sm-3">Data de início</dt>
             <dd class="col-sm-9">{{ campeonato.data_inicio|date:"d/m/Y" }}</dd>
@@ -35,12 +35,12 @@
         <a href="{% url 'campeonatos:list' %}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Voltar
         </a>
-        {% if perms.campeonatos.change_campeonato %}
+        {% if campeonato.organizador_id == user.pk or perms.campeonatos.change_campeonato %}
         <a href="{% url 'campeonatos:update' campeonato.pk %}" class="btn btn-primary">
             <i class="bi bi-pencil"></i> Editar
         </a>
         {% endif %}
-        {% if perms.campeonatos.delete_campeonato %}
+        {% if campeonato.organizador_id == user.pk or perms.campeonatos.delete_campeonato %}
         <a href="{% url 'campeonatos:delete' campeonato.pk %}" class="btn btn-danger ms-auto">
             <i class="bi bi-trash"></i> Excluir
         </a>
@@ -48,10 +48,74 @@
     </div>
 </div>
 
+<section class="card shadow-sm mt-4" aria-labelledby="inscricoes">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 class="h5 mb-0" id="inscricoes">
+            {% if campeonato.individual %}Jogadores inscritos{% else %}Grupos inscritos{% endif %}
+        </h2>
+        {% if minha_inscricao %}
+        <span class="badge text-bg-success">{% if campeonato.individual %}Você está inscrito{% else %}Seu grupo está inscrito{% endif %}</span>
+        {% endif %}
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for inscricao in inscritos %}
+        <li class="list-group-item">
+            {% if campeonato.individual %}
+            {{ inscricao.jogador.get_full_name|default:inscricao.jogador.username }}
+            {% else %}
+            <details>
+                <summary>{{ inscricao.equipe.nome }}</summary>
+                <ul class="mt-2">
+                    {% for jogador in inscricao.equipe.jogadores.all %}
+                    <li>{{ jogador.nome }}</li>
+                    {% empty %}
+                    <li class="text-muted">Nenhum jogador cadastrado.</li>
+                    {% endfor %}
+                </ul>
+            </details>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">
+            {% if campeonato.individual %}Nenhum jogador inscrito.{% else %}Nenhum grupo inscrito.{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% if form_inscricao %}
+    <div class="card-body border-top">
+        <h3 class="h6">{% if minha_inscricao %}Adicionar jogadores ao seu grupo{% else %}Inscrever meu grupo{% endif %}</h3>
+        <form method="post" action="{% url 'campeonatos:inscrever' campeonato.pk %}">
+            {% csrf_token %}
+            {{ form_inscricao.non_field_errors }}
+            {% for field in form_inscricao %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">
+                {% if minha_inscricao %}Adicionar jogadores{% else %}Inscrever grupo{% endif %}
+            </button>
+        </form>
+    </div>
+    {% elif inscricoes_abertas and not minha_inscricao %}
+    <div class="card-body border-top">
+        <form method="post" action="{% url 'campeonatos:inscrever' campeonato.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Entrar no campeonato</button>
+        </form>
+    </div>
+    {% elif not inscricoes_abertas %}
+    <div class="card-footer text-muted">Inscrições encerradas.</div>
+    {% endif %}
+</section>
+
 <div class="card shadow-sm mt-4">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h2 class="h5 mb-0">Partidas</h2>
-        {% if perms.campeonatos.add_partida %}
+        {% if campeonato.organizador_id == user.pk or perms.campeonatos.add_partida %}
         <a href="{% url 'partidas:create' %}?campeonato={{ campeonato.pk }}" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-plus-lg"></i> Nova partida
         </a>
@@ -60,7 +124,7 @@
     <ul class="list-group list-group-flush">
         {% for partida in partidas %}
         <li class="list-group-item d-flex justify-content-between">
-            <a href="{% url 'partidas:detail' partida.pk %}">{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</a>
+            <a href="{% url 'partidas:detail' partida.pk %}">{{ partida.mandante }} x {{ partida.visitante }}</a>
             <span class="text-muted">{{ partida.resultado|default:"A definir" }}</span>
         </li>
         {% empty %}

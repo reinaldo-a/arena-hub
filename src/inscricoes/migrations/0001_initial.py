@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('campeonatos', '0002_partida'),
+        ('campeonatos', '0001_initial'),
         ('equipes', '0001_initial'),
     ]
 
