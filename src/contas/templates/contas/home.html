@@ -3,7 +3,7 @@
 {% block content %}
 <div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
     <h1 class="display-6 fw-bold">Bem-vindo(a) ao ArenaHub</h1>
-    <p class="lead text-muted">Gerencie modalidades, campeonatos, equipes, jogadores e inscrições em um só lugar.</p>
+    <p class="lead text-muted">Gerencie modalidades, campeonatos, equipes, jogadores, inscrições e partidas em um só lugar.</p>
 </div>
 
 <div class="row g-3">
@@ -44,6 +44,14 @@
             <div class="card-body">
                 <h2 class="h5"><i class="bi bi-clipboard-check text-primary"></i> Inscrições</h2>
                 <p class="text-muted mb-0">Equipes inscritas nos campeonatos.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <a href="{% url 'partidas:list' %}" class="card h-100 shadow-sm text-decoration-none text-reset">
+            <div class="card-body">
+                <h2 class="h5"><i class="bi bi-calendar-event text-primary"></i> Partidas</h2>
+                <p class="text-muted mb-0">Confrontos e resultados dos campeonatos.</p>
             </div>
         </a>
     </div>

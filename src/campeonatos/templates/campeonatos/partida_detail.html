@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ partida.equipe_casa }} x {{ partida.equipe_visitante }} | ArenaHub{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'partidas:list' %}">Partidas</a></li>
+        <li class="breadcrumb-item active">{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h1 class="h4 mb-0">{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</h1>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">ID</dt>
+            <dd class="col-sm-9">{{ partida.id }}</dd>
+
+            <dt class="col-sm-3">Campeonato</dt>
+            <dd class="col-sm-9">
+                <a href="{% url 'campeonatos:detail' partida.campeonato.pk %}">{{ partida.campeonato }}</a>
+            </dd>
+
+            <dt class="col-sm-3">Equipe mandante</dt>
+            <dd class="col-sm-9">
+                <a href="{% url 'equipes:detail' partida.equipe_casa.pk %}">{{ partida.equipe_casa }}</a>
+            </dd>
+
+            <dt class="col-sm-3">Equipe visitante</dt>
+            <dd class="col-sm-9">
+                <a href="{% url 'equipes:detail' partida.equipe_visitante.pk %}">{{ partida.equipe_visitante }}</a>
+            </dd>
+
+            <dt class="col-sm-3">Resultado</dt>
+            <dd class="col-sm-9 mb-0">{{ partida.resultado|default:"A definir" }}</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+        <a href="{% url 'partidas:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+        {% if perms.campeonatos.change_partida %}
+        <a href="{% url 'partidas:update' partida.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        {% endif %}
+        {% if perms.campeonatos.delete_partida %}
+        <a href="{% url 'partidas:delete' partida.pk %}" class="btn btn-danger ms-auto">
+            <i class="bi bi-trash"></i> Excluir
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -13,5 +13,6 @@ urlpatterns = [
     path('equipes/', include('equipes.urls')),
     path('jogadores/', include('equipes.jogadores_urls')),
     path('inscricoes/', include('inscricoes.urls')),
+    path('partidas/', include('campeonatos.partidas_urls')),
     path('admin/', admin.site.urls),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

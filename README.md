@@ -48,9 +48,10 @@ Acesse [http://127.0.0.1:8000](http://127.0.0.1:8000) com a conta criada. Os dad
 | `/equipes/` | Listar, consultar, cadastrar, editar e excluir equipes, com envio opcional de escudo. |
 | `/jogadores/` | Listar, consultar, cadastrar, editar e excluir jogadores vinculados a equipes. |
 | `/inscricoes/` | Listar, consultar, cadastrar, editar e excluir inscrições de equipes em campeonatos. |
-| `/admin/` | Administrar usuários, permissões, partidas e os demais cadastros. |
+| `/partidas/` | Listar, consultar, cadastrar, editar e excluir partidas entre equipes inscritas no campeonato. |
+| `/admin/` | Administrar usuários, permissões e os demais cadastros. |
 
-As telas de listagem e detalhe exigem login. Para criar, editar ou excluir registros, a conta precisa da permissão correspondente, que pode ser concedida no painel administrativo. Para cadastrar uma inscrição, cadastre primeiro a equipe e o campeonato. Cada equipe pode ter uma inscrição por campeonato.
+As telas de listagem e detalhe exigem login. Para criar, editar ou excluir registros, a conta precisa da permissão correspondente, que pode ser concedida no painel administrativo. Para cadastrar uma inscrição, cadastre primeiro a equipe e o campeonato. Cada equipe pode ter uma inscrição por campeonato. Para cadastrar uma partida, as duas equipes precisam estar inscritas no campeonato.
 
 ## Modelo de dados
 

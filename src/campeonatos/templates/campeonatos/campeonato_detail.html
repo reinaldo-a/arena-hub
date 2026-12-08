@@ -47,4 +47,25 @@
         {% endif %}
     </div>
 </div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Partidas</h2>
+        {% if perms.campeonatos.add_partida %}
+        <a href="{% url 'partidas:create' %}?campeonato={{ campeonato.pk }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-plus-lg"></i> Nova partida
+        </a>
+        {% endif %}
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for partida in partidas %}
+        <li class="list-group-item d-flex justify-content-between">
+            <a href="{% url 'partidas:detail' partida.pk %}">{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</a>
+            <span class="text-muted">{{ partida.resultado|default:"A definir" }}</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">Nenhuma partida cadastrada.</li>
+        {% endfor %}
+    </ul>
+</div>
 {% endblock %}

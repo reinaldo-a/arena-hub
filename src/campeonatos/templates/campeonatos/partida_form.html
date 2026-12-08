@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} | ArenaHub{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'partidas:list' %}">Partidas</a></li>
+        {% if partida %}
+        <li class="breadcrumb-item"><a href="{% url 'partidas:detail' partida.pk %}">{{ partida.equipe_casa }} x {{ partida.equipe_visitante }}</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active">{{ titulo }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h1 class="h4 mb-4">{{ titulo }}</h1>
+
+        {% if not form.fields.campeonato.queryset.exists %}
+        <div class="alert alert-warning">
+            Nenhum campeonato cadastrado.
+            {% if perms.campeonatos.add_campeonato %}
+            <a href="{% url 'campeonatos:create' %}" class="alert-link">Cadastre um campeonato</a> antes de criar a partida.
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% for error in form.non_field_errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endfor %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row">
+                {% for field in form %}
+                <div class="mb-3 {% if field.name == 'equipe_casa' or field.name == 'equipe_visitante' %}col-md-6{% else %}col-12{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                    <div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+                <a href="{% if partida %}{% url 'partidas:detail' partida.pk %}{% else %}{% url 'partidas:list' %}{% endif %}"
+                   class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
