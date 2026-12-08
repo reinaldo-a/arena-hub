@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} | ArenaHub{% endblock %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="card card-body">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        {% if object %}
+        <a class="btn btn-outline-secondary" href="{% url 'jogadores:detail' object.pk %}">Cancelar</a>
+        {% else %}
+        <a class="btn btn-outline-secondary" href="{% url 'jogadores:list' %}">Cancelar</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Jogadores | ArenaHub{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Jogadores</h1>
+    {% if perms.equipes.add_jogador %}
+    <a class="btn btn-primary" href="{% url 'jogadores:create' %}">Novo jogador</a>
+    {% endif %}
+</div>
+<div class="list-group mb-3">
+    {% for object in object_list %}
+    <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'jogadores:detail' object.pk %}">
+        <span>{{ object }}</span>
+        <span class="text-muted">{{ object.equipe }}</span>
+    </a>
+    {% empty %}
+    <p class="text-muted">Nenhum jogador cadastrado.</p>
+    {% endfor %}
+</div>
+{% include 'pagination.html' %}
+{% endblock %}

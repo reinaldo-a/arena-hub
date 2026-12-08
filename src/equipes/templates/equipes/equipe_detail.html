@@ -7,6 +7,17 @@
 {% if object.escudo %}
 <p><img class="img-thumbnail" src="{{ object.escudo.url }}" alt="Escudo de {{ object.nome }}" width="160"></p>
 {% endif %}
+<h2 class="h5">Jogadores</h2>
+<ul class="list-group mb-3">
+    {% for jogador in object.jogadores.all %}
+    <li class="list-group-item"><a href="{% url 'jogadores:detail' jogador.pk %}">{{ jogador }}</a></li>
+    {% empty %}
+    <li class="list-group-item text-muted">Nenhum jogador cadastrado.</li>
+    {% endfor %}
+</ul>
+{% if perms.equipes.add_jogador %}
+<p><a class="btn btn-sm btn-outline-primary" href="{% url 'jogadores:create' %}?equipe={{ object.pk }}">Adicionar jogador</a></p>
+{% endif %}
 <a class="btn btn-outline-secondary" href="{% url 'equipes:list' %}">Voltar</a>
 {% if perms.equipes.change_equipe %}
 <a class="btn btn-primary" href="{% url 'equipes:update' object.pk %}">Editar</a>

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object }} | ArenaHub{% endblock %}
+
+{% block content %}
+<h1>{{ object.nome }}</h1>
+<dl>
+    <dt>Equipe</dt>
+    <dd><a href="{% url 'equipes:detail' object.equipe_id %}">{{ object.equipe }}</a></dd>
+</dl>
+<a class="btn btn-outline-secondary" href="{% url 'jogadores:list' %}">Voltar</a>
+{% if perms.equipes.change_jogador %}
+<a class="btn btn-primary" href="{% url 'jogadores:update' object.pk %}">Editar</a>
+{% endif %}
+{% if perms.equipes.delete_jogador %}
+<a class="btn btn-outline-danger" href="{% url 'jogadores:delete' object.pk %}">Excluir</a>
+{% endif %}
+{% endblock %}

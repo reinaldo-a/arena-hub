@@ -32,6 +32,10 @@
                            href="{% url 'equipes:list' %}">Equipes</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'jogadores' %}active{% endif %}"
+                           href="{% url 'jogadores:list' %}">Jogadores</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.app_name == 'inscricoes' %}active{% endif %}"
                            href="{% url 'inscricoes:list' %}">Inscrições</a>
                     </li>
