@@ -5,9 +5,9 @@ from . import views
 app_name = 'equipes'
 
 urlpatterns = [
-    path('', views.EquipeListView.as_view(), name='list'),
-    path('nova/', views.EquipeCreateView.as_view(), name='create'),
-    path('<int:pk>/', views.EquipeDetailView.as_view(), name='detail'),
-    path('<int:pk>/editar/', views.EquipeUpdateView.as_view(), name='update'),
-    path('<int:pk>/excluir/', views.EquipeDeleteView.as_view(), name='delete'),
+    path('', views.equipe_list, name='list'),
+    path('nova/', views.equipe_create, name='create'),
+    path('<int:pk>/', views.equipe_detail, name='detail'),
+    path('<int:pk>/editar/', views.equipe_update, name='update'),
+    path('<int:pk>/excluir/', views.equipe_delete, name='delete'),
 ]

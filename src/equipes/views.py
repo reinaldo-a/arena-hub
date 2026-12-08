@@ -1,108 +1,137 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.contrib.messages.views import SuccessMessageMixin
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.paginator import Paginator
 from django.db.models import ProtectedError
-from django.shortcuts import redirect
-from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 from .forms import EquipeForm, JogadorForm
 from .models import Equipe, Jogador
 
 
-class EquipeListView(LoginRequiredMixin, ListView):
-    model = Equipe
-    paginate_by = 10
+def _paginar(request, queryset):
+    page_obj = Paginator(queryset, 10).get_page(request.GET.get('page'))
+    return {
+        'page_obj': page_obj,
+        'paginator': page_obj.paginator,
+        'is_paginated': page_obj.has_other_pages(),
+        'object_list': page_obj.object_list,
+    }
 
 
-class EquipeDetailView(LoginRequiredMixin, DetailView):
-    model = Equipe
+@login_required
+def equipe_list(request):
+    return render(request, 'equipes/equipe_list.html', _paginar(request, Equipe.objects.all()))
 
 
-class EquipeCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
-    model = Equipe
-    form_class = EquipeForm
-    permission_required = 'equipes.add_equipe'
-    success_message = 'Equipe cadastrada com sucesso.'
-    extra_context = {'titulo': 'Nova equipe'}
-
-    def get_success_url(self):
-        return reverse('equipes:detail', args=[self.object.pk])
+@login_required
+def equipe_detail(request, pk):
+    equipe = get_object_or_404(Equipe, pk=pk)
+    return render(request, 'equipes/equipe_detail.html', {'object': equipe, 'equipe': equipe})
 
 
-class EquipeUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, UpdateView):
-    model = Equipe
-    form_class = EquipeForm
-    permission_required = 'equipes.change_equipe'
-    success_message = 'Equipe atualizada com sucesso.'
-    extra_context = {'titulo': 'Editar equipe'}
+@login_required
+@permission_required('equipes.add_equipe', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def equipe_create(request):
+    form = EquipeForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        equipe = form.save()
+        messages.success(request, 'Equipe cadastrada com sucesso.')
+        return redirect('equipes:detail', pk=equipe.pk)
 
-    def get_success_url(self):
-        return reverse('equipes:detail', args=[self.object.pk])
+    return render(request, 'equipes/equipe_form.html', {'form': form, 'titulo': 'Nova equipe'})
 
 
-class EquipeDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
-    model = Equipe
-    permission_required = 'equipes.delete_equipe'
-    success_url = reverse_lazy('equipes:list')
+@login_required
+@permission_required('equipes.change_equipe', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def equipe_update(request, pk):
+    equipe = get_object_or_404(Equipe, pk=pk)
+    form = EquipeForm(request.POST or None, request.FILES or None, instance=equipe)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Equipe atualizada com sucesso.')
+        return redirect('equipes:detail', pk=equipe.pk)
 
-    def form_valid(self, form):
+    return render(request, 'equipes/equipe_form.html', {
+        'form': form,
+        'object': equipe,
+        'titulo': 'Editar equipe',
+    })
+
+
+@login_required
+@permission_required('equipes.delete_equipe', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def equipe_delete(request, pk):
+    equipe = get_object_or_404(Equipe, pk=pk)
+    if request.method == 'POST':
         try:
-            response = super().form_valid(form)
+            equipe.delete()
         except ProtectedError:
-            messages.error(self.request, 'A equipe está vinculada a inscrições, jogadores ou partidas.')
-            return redirect('equipes:detail', pk=self.object.pk)
-        messages.success(self.request, 'Equipe excluída com sucesso.')
-        return response
+            messages.error(request, 'A equipe está vinculada a inscrições, jogadores ou partidas.')
+            return redirect('equipes:detail', pk=equipe.pk)
+        messages.success(request, 'Equipe excluída com sucesso.')
+        return redirect('equipes:list')
+
+    return render(request, 'equipes/equipe_confirm_delete.html', {'object': equipe})
 
 
-class JogadorListView(LoginRequiredMixin, ListView):
-    model = Jogador
-    paginate_by = 10
-
-    def get_queryset(self):
-        return super().get_queryset().select_related('equipe')
+@login_required
+def jogador_list(request):
+    jogadores = Jogador.objects.select_related('equipe')
+    return render(request, 'equipes/jogador_list.html', _paginar(request, jogadores))
 
 
-class JogadorDetailView(LoginRequiredMixin, DetailView):
-    model = Jogador
+@login_required
+def jogador_detail(request, pk):
+    jogador = get_object_or_404(Jogador.objects.select_related('equipe'), pk=pk)
+    return render(request, 'equipes/jogador_detail.html', {'object': jogador, 'jogador': jogador})
 
 
-class JogadorCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
-    model = Jogador
-    form_class = JogadorForm
-    permission_required = 'equipes.add_jogador'
-    success_message = 'Jogador cadastrado com sucesso.'
-    extra_context = {'titulo': 'Novo jogador'}
+@login_required
+@permission_required('equipes.add_jogador', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def jogador_create(request):
+    initial = {}
+    if request.GET.get('equipe', '').isdigit():
+        initial['equipe'] = request.GET['equipe']
+    form = JogadorForm(request.POST or None, initial=initial)
+    if request.method == 'POST' and form.is_valid():
+        jogador = form.save()
+        messages.success(request, 'Jogador cadastrado com sucesso.')
+        return redirect('jogadores:detail', pk=jogador.pk)
 
-    def get_initial(self):
-        initial = super().get_initial()
-        equipe = self.request.GET.get('equipe')
-        if equipe:
-            initial['equipe'] = equipe
-        return initial
-
-    def get_success_url(self):
-        return reverse('jogadores:detail', args=[self.object.pk])
+    return render(request, 'equipes/jogador_form.html', {'form': form, 'titulo': 'Novo jogador'})
 
 
-class JogadorUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, UpdateView):
-    model = Jogador
-    form_class = JogadorForm
-    permission_required = 'equipes.change_jogador'
-    success_message = 'Jogador atualizado com sucesso.'
-    extra_context = {'titulo': 'Editar jogador'}
+@login_required
+@permission_required('equipes.change_jogador', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def jogador_update(request, pk):
+    jogador = get_object_or_404(Jogador, pk=pk)
+    form = JogadorForm(request.POST or None, instance=jogador)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Jogador atualizado com sucesso.')
+        return redirect('jogadores:detail', pk=jogador.pk)
 
-    def get_success_url(self):
-        return reverse('jogadores:detail', args=[self.object.pk])
+    return render(request, 'equipes/jogador_form.html', {
+        'form': form,
+        'object': jogador,
+        'titulo': 'Editar jogador',
+    })
 
 
-class JogadorDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
-    model = Jogador
-    permission_required = 'equipes.delete_jogador'
-    success_url = reverse_lazy('jogadores:list')
+@login_required
+@permission_required('equipes.delete_jogador', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def jogador_delete(request, pk):
+    jogador = get_object_or_404(Jogador, pk=pk)
+    if request.method == 'POST':
+        jogador.delete()
+        messages.success(request, 'Jogador excluído com sucesso.')
+        return redirect('jogadores:list')
 
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, 'Jogador excluído com sucesso.')
-        return response
+    return render(request, 'equipes/jogador_confirm_delete.html', {'object': jogador})

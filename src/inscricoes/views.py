@@ -1,50 +1,70 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.contrib.messages.views import SuccessMessageMixin
-from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 from .forms import InscricaoForm
 from .models import Inscricao
 
 
-class InscricaoListView(LoginRequiredMixin, ListView):
-    queryset = Inscricao.objects.select_related('campeonato', 'equipe')
-    paginate_by = 10
+@login_required
+def inscricao_list(request):
+    inscricoes = Inscricao.objects.select_related('campeonato', 'equipe')
+    page_obj = Paginator(inscricoes, 10).get_page(request.GET.get('page'))
+    return render(request, 'inscricoes/inscricao_list.html', {
+        'page_obj': page_obj,
+        'paginator': page_obj.paginator,
+        'is_paginated': page_obj.has_other_pages(),
+        'object_list': page_obj.object_list,
+    })
 
 
-class InscricaoDetailView(LoginRequiredMixin, DetailView):
-    queryset = Inscricao.objects.select_related('campeonato', 'equipe')
+@login_required
+def inscricao_detail(request, pk):
+    inscricao = get_object_or_404(Inscricao.objects.select_related('campeonato', 'equipe'), pk=pk)
+    return render(request, 'inscricoes/inscricao_detail.html', {'object': inscricao, 'inscricao': inscricao})
 
 
-class InscricaoCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
-    model = Inscricao
-    form_class = InscricaoForm
-    permission_required = 'inscricoes.add_inscricao'
-    success_message = 'Inscrição cadastrada com sucesso.'
-    extra_context = {'titulo': 'Nova inscrição'}
+@login_required
+@permission_required('inscricoes.add_inscricao', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def inscricao_create(request):
+    form = InscricaoForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        inscricao = form.save()
+        messages.success(request, 'Inscrição cadastrada com sucesso.')
+        return redirect('inscricoes:detail', pk=inscricao.pk)
 
-    def get_success_url(self):
-        return reverse('inscricoes:detail', args=[self.object.pk])
-
-
-class InscricaoUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, UpdateView):
-    model = Inscricao
-    form_class = InscricaoForm
-    permission_required = 'inscricoes.change_inscricao'
-    success_message = 'Inscrição atualizada com sucesso.'
-    extra_context = {'titulo': 'Editar inscrição'}
-
-    def get_success_url(self):
-        return reverse('inscricoes:detail', args=[self.object.pk])
+    return render(request, 'inscricoes/inscricao_form.html', {'form': form, 'titulo': 'Nova inscrição'})
 
 
-class InscricaoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
-    model = Inscricao
-    permission_required = 'inscricoes.delete_inscricao'
-    success_url = reverse_lazy('inscricoes:list')
+@login_required
+@permission_required('inscricoes.change_inscricao', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def inscricao_update(request, pk):
+    inscricao = get_object_or_404(Inscricao, pk=pk)
+    form = InscricaoForm(request.POST or None, instance=inscricao)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Inscrição atualizada com sucesso.')
+        return redirect('inscricoes:detail', pk=inscricao.pk)
 
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, 'Inscrição excluída com sucesso.')
-        return response
+    return render(request, 'inscricoes/inscricao_form.html', {
+        'form': form,
+        'object': inscricao,
+        'titulo': 'Editar inscrição',
+    })
+
+
+@login_required
+@permission_required('inscricoes.delete_inscricao', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def inscricao_delete(request, pk):
+    inscricao = get_object_or_404(Inscricao, pk=pk)
+    if request.method == 'POST':
+        inscricao.delete()
+        messages.success(request, 'Inscrição excluída com sucesso.')
+        return redirect('inscricoes:list')
+
+    return render(request, 'inscricoes/inscricao_confirm_delete.html', {'object': inscricao})
