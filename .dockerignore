@@ -6,4 +6,4 @@
 venv/
 src/staticfiles/
 src/media/
-image.png
+docs/
